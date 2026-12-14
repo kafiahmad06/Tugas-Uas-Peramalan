@@ -20,7 +20,7 @@ from sarima_engine import (
 )
 
 st.set_page_config(
-    page_title="Sistem Peramalan Data Bandara A Menggunakan Metode SARIMA",
+    page_title="SARIMA Bandara A – Forecasting Dashboard",
     page_icon="✈️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -28,100 +28,315 @@ st.set_page_config(
 
 DEFAULT_DATASET_NAME = "dataset pengunjung bandara A. Pintu Udara (1).xlsx"
 DEFAULT_DATASET = os.path.join(os.path.dirname(os.path.abspath(__file__)), DEFAULT_DATASET_NAME)
-TEAL = "#136765"
-CORAL = "#E4572E"
+
+DARK = "#262936"
+CORAL = "#F27D65"
+GREEN = "#8EE07B"
+GREEN_TEXT = "#48B53E"
+MINT_BG = "#EBF6F5"
 THOUSAND_FMT = FuncFormatter(lambda x, _: f"{x:,.0f}")
 
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 4.2rem !important; padding-bottom: 2.2rem; }
-    .main-header {
-        background: linear-gradient(135deg, #136765 0%, #0d4b49 100%);
-        color: white;
-        padding: 1.05rem 1.5rem;
-        border-radius: 14px;
-        margin-top: 0.25rem;
-        margin-bottom: 0.85rem;
-        box-shadow: 0 3px 12px rgba(19, 103, 101, 0.18);
+    /* Global Canvas & Clearance below Streamlit Cloud Toolbar */
+    [data-testid="stAppViewContainer"] {
+        background-color: #EBF6F5;
     }
-    .main-header h2 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.45rem); font-weight: 700; line-height: 1.3; letter-spacing: -0.2px; }
-    .main-header p { margin: 0.3rem 0 0 0; opacity: 0.92; font-size: 0.9rem; }
+    .block-container {
+        padding-top: 4.1rem !important;
+        padding-bottom: 2.2rem !important;
+        padding-left: 1.8rem !important;
+        padding-right: 1.8rem !important;
+    }
 
-    /* Pill Top Navigation */
-    div[data-testid="stHorizontalBlock"] button[kind="primary"] {
-        background-color: #136765 !important;
-        border-color: #136765 !important;
-        color: #ffffff !important;
-        border-radius: 999px !important;
+    /* Dark Charcoal Sidebar matching Mockup */
+    section[data-testid="stSidebar"] {
+        background-color: #262936 !important;
+        color: #E8EEF2 !important;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #E8EEF2;
+    }
+    section[data-testid="stSidebar"] hr {
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    section[data-testid="stSidebar"] button[kind="primary"] {
+        background-color: #F27D65 !important;
+        border-color: #F27D65 !important;
+        color: #FFFFFF !important;
+        border-radius: 8px !important;
         font-weight: 600 !important;
-        font-size: 0.85rem !important;
-        white-space: nowrap !important;
-        box-shadow: 0 2px 8px rgba(19, 103, 101, 0.25);
+        text-align: left !important;
+        justify-content: flex-start !important;
     }
-    div[data-testid="stHorizontalBlock"] button[kind="secondary"] {
-        border-radius: 999px !important;
-        border: 1px solid #d5e3e2 !important;
-        background-color: #f6fbfa !important;
-        color: #136765 !important;
+    section[data-testid="stSidebar"] button[kind="secondary"] {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #CBD5E1 !important;
+        border-radius: 8px !important;
         font-weight: 500 !important;
-        font-size: 0.85rem !important;
-        white-space: nowrap !important;
-        transition: all 0.15s ease;
+        justify-content: flex-start !important;
     }
-    div[data-testid="stHorizontalBlock"] button[kind="secondary"]:hover {
-        background-color: #e4f3f1 !important;
-        border-color: #136765 !important;
+    section[data-testid="stSidebar"] button[kind="secondary"]:hover {
+        background-color: rgba(242, 125, 101, 0.18) !important;
+        border-color: #F27D65 !important;
+        color: #FFFFFF !important;
+    }
+    section[data-testid="stSidebar"] input {
+        color: #262936 !important;
     }
 
-    /* Metric Cards */
-    div[data-testid="stMetric"] {
-        background-color: #f8fcfb;
-        border: 1px solid #d9eae8;
-        border-radius: 12px;
-        padding: 0.75rem 1rem;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
-    }
-    div[data-testid="stMetricLabel"] { font-size: 0.84rem; color: #3c5957; font-weight: 600; }
-
-    /* Sidebar & Info Cards */
-    .model-pill {
-        background-color: #eafaf0;
-        border-left: 4px solid #136765;
-        padding: 0.7rem 0.85rem;
+    /* White Top Bar & Breadcrumb */
+    .top-navbar {
+        background: #FFFFFF;
         border-radius: 8px;
-        font-size: 0.88rem;
-        margin-bottom: 0.8rem;
+        padding: 0.7rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 8px rgba(38, 41, 54, 0.06);
+        margin-bottom: 0.85rem;
+        flex-wrap: wrap;
+        gap: 0.6rem;
     }
+    .brand-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+    }
+    .brand-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #262936;
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.95rem;
+        box-shadow: 4px 0 0 #F27D65;
+    }
+    .brand-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #262936;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .top-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    .meta-chip {
+        background: #F1F6F6;
+        color: #262936;
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .avatar-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #262936;
+    }
+    .avatar-dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #F27D65;
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.78rem;
+    }
+    .breadcrumb-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0.15rem 0 0.9rem 0;
+        color: #262936;
+    }
+    .breadcrumb-title {
+        font-size: 1.3rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+    .breadcrumb-path {
+        font-size: 0.8rem;
+        color: #5C6B73;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    /* Mockup Cards */
+    .dash-card {
+        background: #FFFFFF;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(38, 41, 54, 0.06);
+        margin-bottom: 0.85rem;
+    }
+    .dash-card-hdr-coral {
+        background: #F27D65;
+        height: 28px;
+    }
+    .dash-card-hdr {
+        background: #262936;
+        color: #FFFFFF;
+        padding: 0.5rem 0.95rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+    .chart-hdr {
+        background: #262936;
+        color: #FFFFFF;
+        padding: 0.5rem 0.95rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        border-radius: 8px 8px 0 0;
+        margin-bottom: 0;
+    }
+    .dash-card-body {
+        padding: 0.9rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .kpi-val {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #262936;
+        line-height: 1.15;
+    }
+    .kpi-sub {
+        margin-top: 0.35rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        text-transform: uppercase;
+    }
+    .kpi-sub-green { color: #48B53E; }
+    .kpi-sub-coral { color: #F27D65; }
+    .kpi-sub-muted { color: #6B7280; }
+    .icon-circle {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        color: #FFFFFF;
+        flex-shrink: 0;
+    }
+    .bg-dark { background: #262936; }
+    .bg-green { background: #8EE07B; color: #1E3A1B; }
+    .bg-coral { background: #F27D65; }
+
+    .mini-card {
+        background: #FFFFFF;
+        border-radius: 8px;
+        padding: 0.95rem 1.05rem;
+        box-shadow: 0 2px 10px rgba(38, 41, 54, 0.06);
+        margin-bottom: 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .mini-title {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #262936;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+    .mini-val {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #48B53E;
+        margin-top: 0.25rem;
+    }
+    .updates-body {
+        padding: 1.1rem 1rem 0.6rem 1rem;
+        text-align: center;
+    }
+    .updates-circle {
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        background: #262936;
+        color: #FFFFFF;
+        font-size: 2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0.3rem auto 0.65rem auto;
+    }
+    .updates-label {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #262936;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        margin-bottom: 0.4rem;
+    }
+
+    /* Standard Metric Cards on Other Pages */
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border-top: 4px solid #262936;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 2px 8px rgba(38, 41, 54, 0.06);
+    }
+    div[data-testid="stMetricLabel"] { font-size: 0.82rem; color: #5C6B73; font-weight: 700; text-transform: uppercase; }
+    div[data-testid="stMetricValue"] { color: #262936; font-weight: 800; }
+
     .dl-card {
-        background-color: #f8fcfb;
-        border: 1px solid #d9eae8;
-        border-radius: 12px;
+        background-color: #FFFFFF;
+        border-top: 4px solid #262936;
+        border-radius: 8px;
         padding: 1rem;
         margin-bottom: 0.6rem;
         min-height: 115px;
+        box-shadow: 0 2px 8px rgba(38, 41, 54, 0.06);
     }
-    .dl-card h4 { margin: 0 0 0.35rem 0; color: #136765; font-size: 1rem; }
-    .dl-card p { margin: 0; font-size: 0.86rem; color: #4a5d5c; }
+    .dl-card h4 { margin: 0 0 0.35rem 0; color: #262936; font-size: 1rem; font-weight: 800; }
+    .dl-card p { margin: 0; font-size: 0.85rem; color: #5C6B73; }
     </style>
-    <div class="main-header">
-        <h2>✈️ Sistem Peramalan Data Bandara A Menggunakan Metode SARIMA</h2>
-        <p>Analisis deret waktu, identifikasi model, evaluasi akurasi, dan peramalan pengunjung dengan tampilan interaktif yang mudah dipahami.</p>
-    </div>
     """,
     unsafe_allow_html=True,
 )
 
 
-def style_axes(ax, ylabel=None, title=None):
+def style_axes(ax, ylabel=None, title=None, bg="#FFFFFF"):
+    ax.set_facecolor(bg)
     if title:
-        ax.set_title(title, fontsize=12, fontweight="bold", pad=10, color="#173836")
+        ax.set_title(title, fontsize=11, fontweight="bold", pad=10, color=DARK, loc="left")
     if ylabel:
-        ax.set_ylabel(ylabel, fontsize=10, color="#355250")
+        ax.set_ylabel(ylabel, fontsize=9.5, color="#5C6B73")
     ax.yaxis.set_major_formatter(THOUSAND_FMT)
-    ax.grid(True, linestyle="--", alpha=0.35)
+    ax.grid(True, axis="y", linestyle="-", alpha=0.25, color="#8EE07B" if bg == "#FFFFFF" else "#FFFFFF")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_color("#D1D5DB" if bg == "#FFFFFF" else DARK)
+    ax.tick_params(colors="#4B5563" if bg == "#FFFFFF" else DARK, labelsize=8.5)
 
 
 def mape_category(mape_val):
@@ -168,7 +383,7 @@ def df_to_excel_bytes(df_map):
 
 
 # ------------------------------------------------------------------------------
-# Inisialisasi Session State & Dataset Default
+# Session State & Dataset Default
 # ------------------------------------------------------------------------------
 if "raw_df" not in st.session_state:
     if os.path.exists(DEFAULT_DATASET):
@@ -186,25 +401,37 @@ if "active_menu" not in st.session_state:
     st.session_state["active_menu"] = "1. Dashboard"
 
 # ------------------------------------------------------------------------------
-# Navigasi Top Bar Simple & Menarik
+# Dark Charcoal Sidebar Navigation (Mockup Style)
 # ------------------------------------------------------------------------------
 NAV_ITEMS = [
     ("1. Dashboard", "🏠", "Dashboard"),
-    ("2. Upload Dataset", "📂", "Upload"),
-    ("3. Analisis Data", "📊", "Analisis"),
-    ("4. Identifikasi Model", "🔎", "Identifikasi"),
-    ("5. Perhitungan SARIMA", "🧮", "SARIMA"),
-    ("6. Evaluasi Model", "🎯", "Evaluasi"),
-    ("7. Hasil Peramalan", "📈", "Peramalan"),
-    ("8. Download Hasil", "📥", "Download"),
+    ("2. Upload Dataset", "📂", "Upload Dataset"),
+    ("3. Analisis Data", "📊", "Analisis Data"),
+    ("4. Identifikasi Model", "🔎", "Identifikasi Model"),
+    ("5. Perhitungan SARIMA", "🧮", "Perhitungan SARIMA"),
+    ("6. Evaluasi Model", "🎯", "Evaluasi Model"),
+    ("7. Hasil Peramalan", "📈", "Hasil Peramalan"),
+    ("8. Download Hasil", "📥", "Download Hasil"),
 ]
 
-nav_cols = st.columns(len(NAV_ITEMS), gap="small")
-for col, (key, icon, short_lbl) in zip(nav_cols, NAV_ITEMS):
+st.sidebar.markdown(
+    """
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 0 12px 0;">
+        <div style="width:32px;height:32px;border-radius:50%;background:#F27D65;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;">✈</div>
+        <div>
+            <div style="font-weight:800;font-size:0.95rem;letter-spacing:0.5px;color:#FFFFFF;">SARIMA SYSTEM</div>
+            <div style="font-size:0.72rem;color:#94A3B8;">Bandara A · Pintu Udara</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+for key, icon, label in NAV_ITEMS:
     is_active = st.session_state["active_menu"] == key
-    if col.button(
-        f"{icon} {short_lbl}",
-        key=f"nav_{key}",
+    if st.sidebar.button(
+        f"{icon}  {label}",
+        key=f"side_{key}",
         type="primary" if is_active else "secondary",
         width="stretch",
     ):
@@ -212,27 +439,12 @@ for col, (key, icon, short_lbl) in zip(nav_cols, NAV_ITEMS):
         st.rerun()
 
 menu = st.session_state["active_menu"]
-st.markdown("<div style='margin-bottom: 0.45rem;'></div>", unsafe_allow_html=True)
 
-# ------------------------------------------------------------------------------
-# Sidebar Ringkas & Ramah Pengguna
-# ------------------------------------------------------------------------------
-st.sidebar.markdown("### ⚙️ Pengaturan Cepat")
-pill_slot = st.sidebar.empty()
+st.sidebar.markdown("---")
+train_ratio = st.sidebar.slider("Proporsi Data Latih", 0.70, 0.95, 0.90, 0.05)
+h_steps = st.sidebar.slider("Horizon Peramalan (bulan)", 1, 12, 6, 1)
 
-train_ratio = st.sidebar.slider(
-    "Proporsi Data Latih",
-    0.70, 0.95, 0.90, 0.05,
-    help="Menentukan persentase data historis untuk melatih model (standar: 90% latih, 10% uji).",
-)
-h_steps = st.sidebar.slider(
-    "Horizon Peramalan (bulan)",
-    1, 12, 6, 1,
-    help="Jumlah bulan ke depan yang ingin diramalkan setelah data terakhir.",
-)
-
-with st.sidebar.expander("🔧 Ubah Orde SARIMA Manual", expanded=False):
-    st.caption("Atur parameter non-musiman (p,d,q) dan musiman (P,D,Q)[s].")
+with st.sidebar.expander("⚙️ Pengaturan Orde SARIMA", expanded=False):
     cur_ord = st.session_state["sarima_order"]
     cur_seas = st.session_state["sarima_seasonal"]
     c_p, c_d, c_q = st.columns(3)
@@ -249,28 +461,13 @@ with st.sidebar.expander("🔧 Ubah Orde SARIMA Manual", expanded=False):
     st.session_state["sarima_order"] = (int(p_val), int(d_val), int(q_val))
     st.session_state["sarima_seasonal"] = (int(P_val), int(D_val), int(Q_val), int(s_val))
 
-cur_ord = st.session_state["sarima_order"]
-cur_seas = st.session_state["sarima_seasonal"]
-pill_slot.markdown(
-    f"""
-    <div class="model-pill">
-        <strong>Model Aktif:</strong><br>
-        <code>SARIMA{cur_ord}{cur_seas[:3]}[{cur_seas[3]}]</code>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-if st.sidebar.button("🔄 Reset ke Model Terbaik", width="stretch"):
+if st.sidebar.button("🔄 Reset Model Terbaik", width="stretch"):
     st.session_state["sarima_order"] = (1, 0, 2)
     st.session_state["sarima_seasonal"] = (1, 1, 0, 12)
     st.rerun()
 
-st.sidebar.markdown("---")
-st.sidebar.caption("💡 **Alur Penggunaan:**\n1. Cek/upload data di **Upload**\n2. Lihat pola data di **Analisis & Identifikasi**\n3. Evaluasi akurasi di **SARIMA & Evaluasi**\n4. Lihat & unduh prediksi di **Peramalan & Download**")
-
 # ------------------------------------------------------------------------------
-# Parsing Dataset Aktif (jika sudah tersedia)
+# Parsing Dataset Aktif
 # ------------------------------------------------------------------------------
 raw_df = st.session_state.get("raw_df")
 if raw_df is not None:
@@ -293,77 +490,219 @@ if raw_df is not None:
     model_name = f"SARIMA{order}{seasonal[:3]}[{seasonal[3]}]".replace(" ", "")
 else:
     df_clean = None
+    order = st.session_state["sarima_order"]
+    seasonal = st.session_state["sarima_seasonal"]
+    model_name = f"SARIMA{order}{seasonal[:3]}[{seasonal[3]}]".replace(" ", "")
+
+# ------------------------------------------------------------------------------
+# White Top Header & Breadcrumb (Mockup Style)
+# ------------------------------------------------------------------------------
+active_label = next((lbl for k, _, lbl in NAV_ITEMS if k == menu), "Dashboard")
+ds_label = st.session_state.get("dataset_name") or "Belum ada dataset"
+
+st.markdown(
+    f"""
+    <div class="top-navbar">
+        <div class="brand-wrap">
+            <div class="brand-circle">S</div>
+            <div class="brand-title">SARIMA · BANDARA A PINTU UDARA</div>
+        </div>
+        <div class="top-meta">
+            <span class="meta-chip">📄 {ds_label}</span>
+            <span class="meta-chip">⚙️ {model_name}</span>
+            <div class="avatar-chip">
+                <div class="avatar-dot">BA</div>
+                <span>BANDARA A</span>
+            </div>
+        </div>
+    </div>
+    <div class="breadcrumb-row">
+        <span class="breadcrumb-title">{active_label}</span>
+        <span class="breadcrumb-path">🏠 HOME &gt; {active_label.upper()}</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 def ensure_data_loaded():
     if df_clean is None or len(df_clean) < 20:
-        st.warning("Silakan unggah dataset terlebih dahulu pada menu **📂 Upload** (minimal 20 observasi).")
+        st.warning("Silakan unggah dataset terlebih dahulu pada menu **Upload Dataset** (minimal 20 observasi).")
         st.stop()
 
 
 # ==============================================================================
-# 1. DASHBOARD
+# 1. DASHBOARD (Gaya Mockup)
 # ==============================================================================
 if menu == "1. Dashboard":
     ensure_data_loaded()
-    st.subheader("🏠 Ringkasan Sistem & Hasil Peramalan")
-    st.caption("Gambaran umum dataset aktif, performa akurasi model SARIMA, dan ringkasan prediksi ke depan.")
-
     res90 = cached_fit(y_tuple, n_train, order, seasonal)
     res100, df_fc = cached_forecast(df_clean, order, seasonal, h_steps)
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Jumlah Data", f"{n_total} Bulan", f"Latih {n_train} | Uji {n_test}")
-    c2.metric("Periode Historis", f"{df_clean['Bulan'].iloc[0]} {int(df_clean['Tahun'].iloc[0])}", f"s.d. {df_clean['Bulan'].iloc[-1]} {int(df_clean['Tahun'].iloc[-1])}")
-    mape_str = f"MAPE Uji: {res90['mape_test']:.2f}% ({mape_category(res90['mape_test'])})" if res90 else "-"
-    c3.metric("Model Terpilih", model_name, mape_str)
-    c4.metric(f"Prediksi {df_fc['Periode'].iloc[0]}", f"{df_fc['Ŷt (Ramalan)'].iloc[0]:,.0f}", f"Total {h_steps} bln: {df_fc['Ŷt (Ramalan)'].sum():,.0f}")
+    # Row 1: 4 Dark-Header KPI Cards
+    k1, k2, k3, k4 = st.columns(4, gap="medium")
+    with k1:
+        st.markdown(
+            f"""
+            <div class="dash-card">
+                <div class="dash-card-hdr">TOTAL OBSERVASI</div>
+                <div class="dash-card-body">
+                    <div>
+                        <div class="kpi-val">{n_total} Bulan</div>
+                        <div class="kpi-sub kpi-sub-green">LATIH {n_train} · <span class="kpi-sub-muted">UJI {n_test}</span></div>
+                    </div>
+                    <div class="icon-circle bg-dark">↗</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with k2:
+        mape_v = f"{res90['mape_test']:.2f}%" if res90 else "-"
+        mape_c = mape_category(res90["mape_test"]).upper() if res90 else "-"
+        st.markdown(
+            f"""
+            <div class="dash-card">
+                <div class="dash-card-hdr">AKURASI (MAPE UJI)</div>
+                <div class="dash-card-body">
+                    <div>
+                        <div class="kpi-val">{mape_v}</div>
+                        <div class="kpi-sub kpi-sub-green">{mape_c}</div>
+                    </div>
+                    <div class="icon-circle bg-green">✓</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with k3:
+        fc1 = df_fc["Ŷt (Ramalan)"].iloc[0]
+        prev1 = df_fc["Aktual Tahun Lalu"].iloc[0]
+        pct1 = ((fc1 / prev1) - 1.0) * 100.0 if pd.notna(prev1) and prev1 > 0 else 0.0
+        pct_cls = "kpi-sub-green" if pct1 >= 0 else "kpi-sub-coral"
+        st.markdown(
+            f"""
+            <div class="dash-card">
+                <div class="dash-card-hdr">RAMALAN {df_fc['Periode'].iloc[0].upper()}</div>
+                <div class="dash-card-body">
+                    <div>
+                        <div class="kpi-val">{fc1:,.0f}</div>
+                        <div class="kpi-sub {pct_cls}">{pct1:+.2f}% <span class="kpi-sub-muted">VS TAHUN LALU</span></div>
+                    </div>
+                    <div class="icon-circle bg-coral">📊</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with k4:
+        fc_sum = df_fc["Ŷt (Ramalan)"].sum()
+        fc_avg = df_fc["Ŷt (Ramalan)"].mean()
+        st.markdown(
+            f"""
+            <div class="dash-card">
+                <div class="dash-card-hdr">TOTAL RAMALAN {h_steps} BULAN</div>
+                <div class="dash-card-body">
+                    <div>
+                        <div class="kpi-val">{fc_sum:,.0f}</div>
+                        <div class="kpi-sub kpi-sub-green">RATA-RATA {fc_avg:,.0f} <span class="kpi-sub-muted">/ BLN</span></div>
+                    </div>
+                    <div class="icon-circle bg-dark">✈</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    wn_status = (
-        f"✅ Residual Acak / White Noise (Ljung-Box p = {res90['lb_p']:.3f})"
-        if res90 and res90["white_noise"]
-        else f"⚠️ Ada Autokorelasi Residual (Ljung-Box p = {res90['lb_p']:.3f})"
-    )
-    st.info(f"**Dataset Aktif:** `{st.session_state['dataset_name']}` · **Variabel Target:** `{quality['target_col']}` · {wn_status}")
+    # Row 2: Stacked Mini Cards (Left) + Clean Line Chart (Right)
+    r2_l, r2_r = st.columns([1, 2.35], gap="medium")
+    with r2_l:
+        lb_text = f"White Noise (p = {res90['lb_p']:.3f})" if res90 and res90["white_noise"] else f"Tidak Acak (p = {res90['lb_p']:.3f})"
+        lb_col = "#48B53E" if res90 and res90["white_noise"] else "#F27D65"
+        st.markdown(
+            f"""
+            <div class="mini-card">
+                <div>
+                    <div class="mini-title">UJI LJUNG-BOX</div>
+                    <div class="mini-val" style="color:{lb_col};">{lb_text}</div>
+                </div>
+                <div style="font-size:1.8rem;color:#F27D65;">♥</div>
+            </div>
+            <div class="mini-card">
+                <div>
+                    <div class="mini-title">PERIODE DATA</div>
+                    <div class="mini-val">{df_clean['Bulan'].iloc[0][:3]} {int(df_clean['Tahun'].iloc[0])} – {df_clean['Bulan'].iloc[-1][:3]} {int(df_clean['Tahun'].iloc[-1])}</div>
+                </div>
+                <div style="font-size:1.8rem;color:#8EE07B;">☁</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    col_left, col_right = st.columns([1.45, 1])
-    with col_left:
-        fig, ax = plt.subplots(figsize=(10, 4.4))
-        ax.plot(df_clean["Tanggal"], df_clean["Yt"], color=TEAL, linewidth=2.1, label="Aktual Historis")
-        ax.plot(df_fc["Tanggal"], df_fc["Ŷt (Ramalan)"], color=CORAL, linewidth=2.4, marker="o", label=f"Ramalan {h_steps} Periode")
-        ax.fill_between(df_fc["Tanggal"], df_fc["Batas Bawah 95%"], df_fc["Batas Atas 95%"], color=CORAL, alpha=0.16, label="Interval Prediksi 95%")
-        style_axes(ax, ylabel=quality["target_col"], title=f"Tren Historis & Ramalan – {model_name}")
-        ax.legend(frameon=True, facecolor="white", framealpha=0.9)
+    with r2_r:
+        with st.container():
+            st.markdown('<div class="chart-hdr">TREN PENGUNJUNG HISTORIS &amp; RAMALAN SARIMA</div>', unsafe_allow_html=True)
+            fig, ax = plt.subplots(figsize=(10, 3.0))
+            fig.patch.set_facecolor("#FFFFFF")
+            ax.plot(df_clean["Tanggal"], df_clean["Yt"], color=DARK, linewidth=1.8, label="Historis")
+            ax.plot(df_fc["Tanggal"], df_fc["Ŷt (Ramalan)"], color=DARK, linewidth=2.0, marker="o", markersize=5.5, markerfacecolor=CORAL, markeredgecolor=CORAL, label=f"Ramalan {h_steps} Bln")
+            ax.fill_between(df_fc["Tanggal"], df_fc["Batas Bawah 95%"], df_fc["Batas Atas 95%"], color=CORAL, alpha=0.18, label="Interval 95%")
+            style_axes(ax, ylabel=quality["target_col"], bg="#FFFFFF")
+            ax.legend(frameon=True, facecolor="#FFFFFF", fontsize=8.5, loc="upper left")
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+
+    # Row 3: Coral Updates/Download Card (Left) + Pastel Green Bar Chart (Right)
+    r3_l, r3_r = st.columns([1, 2.35], gap="medium")
+    with r3_l:
+        st.markdown(
+            """
+            <div class="dash-card">
+                <div class="dash-card-hdr-coral"></div>
+                <div class="updates-body">
+                    <div class="updates-circle">↓</div>
+                    <div class="updates-label">UNDUH LAPORAN</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        df_eval_d = build_eval_dataframe(df_clean, res90, n_train)
+        quick_xlsx = df_to_excel_bytes({
+            "Hasil Peramalan": df_fc,
+            "Evaluasi 90-10": df_eval_d,
+        })
+        st.download_button(
+            "📥 Download Excel Cepat",
+            data=quick_xlsx,
+            file_name="Ringkasan_SARIMA_Bandara_A.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            width="stretch",
+        )
+        if st.button("📈 Lihat Detail Peramalan", width="stretch"):
+            st.session_state["active_menu"] = "7. Hasil Peramalan"
+            st.rerun()
+
+    with r3_r:
+        st.markdown(f'<div class="chart-hdr">RAMALAN PENGUNJUNG {h_steps} BULAN KE DEPAN ({model_name})</div>', unsafe_allow_html=True)
+        fig, ax = plt.subplots(figsize=(10, 3.1))
+        fig.patch.set_facecolor(GREEN)
+        x_labels = [p.replace(" 20", " '") for p in df_fc["Periode"]]
+        ax.bar(x_labels, df_fc["Ŷt (Ramalan)"], width=0.18, color=DARK, zorder=3)
+        for xi, yi in enumerate(df_fc["Ŷt (Ramalan)"]):
+            ax.text(xi, yi + df_fc["Ŷt (Ramalan)"].max() * 0.025, f"{yi:,.0f}", ha="center", va="bottom", fontsize=8, fontweight="bold", color=DARK)
+        style_axes(ax, ylabel=quality["target_col"], bg=GREEN)
+        ax.set_ylim(0, df_fc["Ŷt (Ramalan)"].max() * 1.18)
         plt.tight_layout()
         st.pyplot(fig)
         plt.close(fig)
-
-    with col_right:
-        st.markdown(f"**Ringkasan Prediksi {h_steps} Bulan ke Depan**")
-        disp_fc = df_fc[["Periode", "Ŷt (Ramalan)", "Batas Bawah 95%", "Batas Atas 95%"]].copy()
-        st.dataframe(
-            disp_fc.style.format({
-                "Ŷt (Ramalan)": "{:,.0f}",
-                "Batas Bawah 95%": "{:,.0f}",
-                "Batas Atas 95%": "{:,.0f}",
-            }),
-            width="stretch",
-            hide_index=True,
-        )
-        qa1, qa2 = st.columns(2)
-        if qa1.button("📈 Detail Ramalan", width="stretch"):
-            st.session_state["active_menu"] = "7. Hasil Peramalan"
-            st.rerun()
-        if qa2.button("📥 Unduh Excel", width="stretch"):
-            st.session_state["active_menu"] = "8. Download Hasil"
-            st.rerun()
 
 
 # ==============================================================================
 # 2. UPLOAD DATASET
 # ==============================================================================
 elif menu == "2. Upload Dataset":
-    st.subheader("📂 Upload & Konfigurasi Dataset")
     st.caption("Unggah file Excel atau CSV Anda sendiri, atau gunakan dataset default Bandara A yang sudah tersedia.")
 
     col_u1, col_u2 = st.columns([2, 1])
@@ -427,7 +766,7 @@ elif menu == "2. Upload Dataset":
         }
         st.rerun()
 
-    df_preview, q_prev = parse_dataset(raw_df, mode_key, dt_col, yr_col, mo_col, tgt_col)
+    df_preview, _ = parse_dataset(raw_df, mode_key, dt_col, yr_col, mo_col, tgt_col)
     st.markdown(f"**Preview Data Terurut ({len(df_preview)} baris bersih)**")
     show_prev = df_preview[["t", "Tahun", "Bulan", "Yt"]].copy()
     show_prev["Tanggal"] = df_preview["Tanggal"].dt.strftime("%Y-%m-%d")
@@ -443,19 +782,18 @@ elif menu == "2. Upload Dataset":
 # ==============================================================================
 elif menu == "3. Analisis Data":
     ensure_data_loaded()
-    st.subheader("📊 Analisis Data, Kualitas Data & Uji Stasioneritas ADF")
     st.caption("Memeriksa kelengkapan data historis, pola tren/musiman, serta kestasioneran data sebelum pemodelan.")
 
     q1, q2, q3, q4 = st.columns(4)
     q1.metric("Baris Mentah", quality["n_raw"])
     q2.metric("Observasi Bersih", quality["n_clean"])
-    q3.metric("Data Kosong", f"{quality['missing_target']} Target · {quality['missing_date']} Tanggal")
+    q3.metric("Data Kosong", f"{quality['missing_target']} Target · {quality['missing_date']} Tgl")
     q4.metric("Duplikat Periode", quality["duplicates"])
 
     fig, ax = plt.subplots(figsize=(12, 4.2))
-    ax.plot(df_clean["Tanggal"], df_clean["Yt"], color=TEAL, marker="o", markersize=4, linewidth=2.1, label="Data Aktual (Yt)")
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.plot(df_clean["Tanggal"], df_clean["Yt"], color=DARK, marker="o", markersize=4.5, markerfacecolor=CORAL, markeredgecolor=CORAL, linewidth=2.0, label="Data Aktual (Yt)")
     style_axes(ax, ylabel=quality["target_col"], title=f"Pergerakan Data Aktual – {quality['target_col']}")
-    ax.set_xlabel("Periode")
     ax.legend(frameon=True, facecolor="white")
     plt.tight_layout()
     st.pyplot(fig)
@@ -473,7 +811,7 @@ elif menu == "3. Analisis Data":
 
     with col_b:
         st.markdown("**Uji Stasioneritas Augmented Dickey-Fuller (ADF)**")
-        st.caption("Data disebut **stasioner** bila nilai Statistik ADF lebih kecil dari Nilai Kritis 5% (tolak H₀).")
+        st.caption("Data disebut **stasioner** bila Statistik ADF < Nilai Kritis 5% (tolak H₀).")
         s_val_cur = seasonal[3]
         y_D1 = y_arr[s_val_cur:] - y_arr[:-s_val_cur]
         y_d1 = np.diff(y_arr)
@@ -502,7 +840,6 @@ elif menu == "3. Analisis Data":
 # ==============================================================================
 elif menu == "4. Identifikasi Model":
     ensure_data_loaded()
-    st.subheader("🔎 Identifikasi Model SARIMA (ACF, PACF & Parameter)")
     st.caption("Membaca pola korelasi lag untuk menentukan kandidat orde AR (p, P) dan MA (q, Q).")
 
     delta = diff_poly(order[1], seasonal[1], seasonal[3])
@@ -517,21 +854,22 @@ elif menu == "4. Identifikasi Model":
     lags = np.arange(1, nlags + 1)
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.2))
-    axes[0].bar(lags, acf_v[1:], color=TEAL, width=0.55)
-    axes[0].axhline(bound, color=CORAL, linestyle="--", linewidth=1.2, label=f"Batas 95% (±{bound:.3f})")
-    axes[0].axhline(-bound, color=CORAL, linestyle="--", linewidth=1.2)
+    fig.patch.set_facecolor("#FFFFFF")
+    axes[0].bar(lags, acf_v[1:], color=DARK, width=0.55)
+    axes[0].axhline(bound, color=CORAL, linestyle="--", linewidth=1.3, label=f"Batas 95% (±{bound:.3f})")
+    axes[0].axhline(-bound, color=CORAL, linestyle="--", linewidth=1.3)
     axes[0].axhline(0, color="black", linewidth=0.8)
-    axes[0].set_title(f"ACF (d={order[1]}, D={seasonal[1]}, s={seasonal[3]}, n={len(w_train)})", fontweight="bold")
+    axes[0].set_title(f"ACF (d={order[1]}, D={seasonal[1]}, s={seasonal[3]}, n={len(w_train)})", fontweight="bold", color=DARK)
     axes[0].set_xlabel("Lag (k)")
     axes[0].spines["top"].set_visible(False); axes[0].spines["right"].set_visible(False)
     axes[0].grid(True, linestyle="--", alpha=0.3)
     axes[0].legend()
 
-    axes[1].bar(lags, pacf_v[1:], color=TEAL, width=0.55)
-    axes[1].axhline(bound, color=CORAL, linestyle="--", linewidth=1.2, label=f"Batas 95% (±{bound:.3f})")
-    axes[1].axhline(-bound, color=CORAL, linestyle="--", linewidth=1.2)
+    axes[1].bar(lags, pacf_v[1:], color=DARK, width=0.55)
+    axes[1].axhline(bound, color=CORAL, linestyle="--", linewidth=1.3, label=f"Batas 95% (±{bound:.3f})")
+    axes[1].axhline(-bound, color=CORAL, linestyle="--", linewidth=1.3)
     axes[1].axhline(0, color="black", linewidth=0.8)
-    axes[1].set_title(f"PACF (d={order[1]}, D={seasonal[1]}, s={seasonal[3]}, n={len(w_train)})", fontweight="bold")
+    axes[1].set_title(f"PACF (d={order[1]}, D={seasonal[1]}, s={seasonal[3]}, n={len(w_train)})", fontweight="bold", color=DARK)
     axes[1].set_xlabel("Lag (k)")
     axes[1].spines["top"].set_visible(False); axes[1].spines["right"].set_visible(False)
     axes[1].grid(True, linestyle="--", alpha=0.3)
@@ -562,8 +900,8 @@ elif menu == "4. Identifikasi Model":
         )
         st.markdown(
             "**Cara Membaca Grafik:**\n"
-            "- Batang yang melewati garis putus-putus merah menandakan autokorelasi signifikan pada taraf 95%.\n"
-            "- Pada $W_t = Y_t - Y_{t-12}$, **ACF meluruh perlahan** sementara **PACF terputus tajam setelah lag 1**, yang merupakan ciri khas komponen **AR(1)**."
+            "- Batang yang melewati garis putus-putus coral menandakan autokorelasi signifikan pada taraf 95%.\n"
+            "- Pada $W_t = Y_t - Y_{t-12}$, **ACF meluruh perlahan** sementara **PACF terputus tajam setelah lag 1**, menandakan komponen **AR(1)**."
         )
 
 
@@ -571,9 +909,8 @@ elif menu == "4. Identifikasi Model":
 # 5. PERHITUNGAN SARIMA
 # ==============================================================================
 elif menu == "5. Perhitungan SARIMA":
+    st.caption("Proses differencing, estimasi parameter CSS, pencarian model terbaik, dan tabel rekursi lengkap.")
     ensure_data_loaded()
-    st.subheader(f"🧮 Perhitungan Manual SARIMA – {model_name}")
-    st.caption("Menampilkan proses differencing, estimasi parameter CSS, pencarian model terbaik, dan tabel rekursi lengkap.")
 
     res90 = cached_fit(y_tuple, n_train, order, seasonal)
     if res90 is None:
@@ -668,8 +1005,7 @@ elif menu == "5. Perhitungan SARIMA":
 # ==============================================================================
 elif menu == "6. Evaluasi Model":
     ensure_data_loaded()
-    st.subheader(f"🎯 Evaluasi Akurasi & Diagnostik Residual – {model_name}")
-    st.caption("Mengukur seberapa akurat prediksi model pada data uji dan memeriksa keacakan residual.")
+    st.caption(f"Mengukur akurasi prediksi model {model_name} pada data uji dan memeriksa keacakan residual.")
 
     res90 = cached_fit(y_tuple, n_train, order, seasonal)
     if res90 is None:
@@ -677,11 +1013,11 @@ elif menu == "6. Evaluasi Model":
         st.stop()
 
     m1, m2, m3, m4, m5 = st.columns(5)
-    m1.metric("MAE (Uji)", f"{res90['mae_test']:,.2f}", "Rata-rata selisih absolut")
+    m1.metric("MAE (Uji)", f"{res90['mae_test']:,.2f}")
     m2.metric("MSE (Uji)", f"{res90['mse_test']:,.0f}")
     m3.metric("RMSE (Uji)", f"{res90['rmse_test']:,.2f}")
     m4.metric("MAPE (Uji)", f"{res90['mape_test']:.2f}%", mape_category(res90["mape_test"]))
-    m5.metric("R² (Uji)", f"{res90['r2_test']:.4f}", "Kecocokan variasi uji")
+    m5.metric("R² (Uji)", f"{res90['r2_test']:.4f}")
 
     st.markdown("**Diagnostik Residual Data Latih & Uji Ljung-Box**")
     d1, d2, d3, d4 = st.columns(4)
@@ -693,18 +1029,19 @@ elif menu == "6. Evaluasi Model":
     if res90["white_noise"]:
         st.success("✅ **Kesimpulan Diagnostik:** p-value Ljung-Box ≥ 0,05 (gagal menolak H₀). Residual bersifat acak (*white noise*) tanpa autokorelasi tersisa, sehingga model layak digunakan untuk peramalan.")
     else:
-        st.warning("⚠️ **Kesimpulan Diagnostik:** p-value Ljung-Box < 0,05 (tolak H₀). Masih terdapat autokorelasi pada residual; pertimbangkan memilih kandidat lain pada menu **🧮 SARIMA → Grid Search**.")
+        st.warning("⚠️ **Kesimpulan Diagnostik:** p-value Ljung-Box < 0,05 (tolak H₀). Masih terdapat autokorelasi pada residual; pertimbangkan memilih kandidat lain pada menu **Perhitungan SARIMA → Grid Search**.")
 
     t_first = res90["t_first"]
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.4))
-    axes[0].plot(df_clean["Tanggal"], df_clean["Yt"], color=TEAL, linewidth=2.1, label="Aktual (Yt)")
+    fig.patch.set_facecolor("#FFFFFF")
+    axes[0].plot(df_clean["Tanggal"], df_clean["Yt"], color=DARK, linewidth=2.1, label="Aktual (Yt)")
     axes[0].plot(df_clean.loc[df_clean["t"] >= t_first, "Tanggal"], res90["Y_hat"][t_first-1:], color=CORAL, linestyle="--", linewidth=2, label="Ramalan (Ŷt)")
     axes[0].axvline(df_clean["Tanggal"].iloc[n_train], color="gray", linestyle=":", label="Awal Data Uji")
     style_axes(axes[0], ylabel=quality["target_col"], title="Perbandingan Aktual vs Ramalan")
     axes[0].legend(frameon=True, facecolor="white")
 
     resid_tr = res90["e"][t_first-1:n_train]
-    axes[1].plot(df_clean.loc[(df_clean["t"] >= t_first) & (df_clean["t"] <= n_train), "Tanggal"], resid_tr, color=TEAL, marker="o", markersize=4)
+    axes[1].plot(df_clean.loc[(df_clean["t"] >= t_first) & (df_clean["t"] <= n_train), "Tanggal"], resid_tr, color=DARK, marker="o", markerfacecolor=CORAL, markeredgecolor=CORAL, markersize=4.5)
     axes[1].axhline(0, color=CORAL, linestyle="--", linewidth=1.2)
     style_axes(axes[1], ylabel="Residual (et)", title="Plot Residual Data Latih")
     plt.tight_layout()
@@ -717,8 +1054,7 @@ elif menu == "6. Evaluasi Model":
 # ==============================================================================
 elif menu == "7. Hasil Peramalan":
     ensure_data_loaded()
-    st.subheader(f"📈 Hasil Peramalan {h_steps} Periode ke Depan – {model_name}")
-    st.caption("Model dilatih ulang memakai 100% data historis untuk memprediksi periode berikutnya beserta interval kepercayaan 95%.")
+    st.caption(f"Model {model_name} dilatih ulang memakai 100% data historis untuk memprediksi {h_steps} periode ke depan beserta interval kepercayaan 95%.")
 
     res100, df_fc = cached_forecast(df_clean, order, seasonal, h_steps)
     if res100 is None:
@@ -732,7 +1068,8 @@ elif menu == "7. Hasil Peramalan":
     c4.metric("MAPE Latih (100%)", f"{res100['mape_train']:.2f}%")
 
     fig, ax = plt.subplots(figsize=(13, 4.8))
-    ax.plot(df_clean["Tanggal"], df_clean["Yt"], color=TEAL, linewidth=2.1, label="Data Aktual Historis")
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.plot(df_clean["Tanggal"], df_clean["Yt"], color=DARK, linewidth=2.0, label="Data Aktual Historis")
     ax.plot(df_fc["Tanggal"], df_fc["Ŷt (Ramalan)"], color=CORAL, linewidth=2.5, marker="o", label=f"Ramalan {h_steps} Bulan")
     ax.fill_between(df_fc["Tanggal"], df_fc["Batas Bawah 95%"], df_fc["Batas Atas 95%"], color=CORAL, alpha=0.18, label="Interval Prediksi 95%")
     ax.axvline(df_fc["Tanggal"].iloc[0], color="gray", linestyle="--", alpha=0.7)
@@ -776,8 +1113,7 @@ elif menu == "7. Hasil Peramalan":
 # ==============================================================================
 elif menu == "8. Download Hasil":
     ensure_data_loaded()
-    st.subheader("📥 Unduh Laporan & Hasil Peramalan (Excel)")
-    st.caption("Pilih file yang ingin diunduh sesuai kebutuhan pelaporan atau lampiran.")
+    st.caption("Pilih file Excel yang ingin diunduh sesuai kebutuhan pelaporan atau lampiran.")
 
     res90 = cached_fit(y_tuple, n_train, order, seasonal)
     res100, df_fc = cached_forecast(df_clean, order, seasonal, h_steps)
