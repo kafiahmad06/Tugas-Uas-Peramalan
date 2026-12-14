@@ -35,16 +35,17 @@ THOUSAND_FMT = FuncFormatter(lambda x, _: f"{x:,.0f}")
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1.1rem; padding-bottom: 2.2rem; }
+    .block-container { padding-top: 4.2rem !important; padding-bottom: 2.2rem; }
     .main-header {
         background: linear-gradient(135deg, #136765 0%, #0d4b49 100%);
         color: white;
         padding: 1.05rem 1.5rem;
         border-radius: 14px;
+        margin-top: 0.25rem;
         margin-bottom: 0.85rem;
         box-shadow: 0 3px 12px rgba(19, 103, 101, 0.18);
     }
-    .main-header h2 { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.2px; }
+    .main-header h2 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.45rem); font-weight: 700; line-height: 1.3; letter-spacing: -0.2px; }
     .main-header p { margin: 0.3rem 0 0 0; opacity: 0.92; font-size: 0.9rem; }
 
     /* Pill Top Navigation */
@@ -54,6 +55,8 @@ st.markdown(
         color: #ffffff !important;
         border-radius: 999px !important;
         font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        white-space: nowrap !important;
         box-shadow: 0 2px 8px rgba(19, 103, 101, 0.25);
     }
     div[data-testid="stHorizontalBlock"] button[kind="secondary"] {
@@ -62,6 +65,8 @@ st.markdown(
         background-color: #f6fbfa !important;
         color: #136765 !important;
         font-weight: 500 !important;
+        font-size: 0.85rem !important;
+        white-space: nowrap !important;
         transition: all 0.15s ease;
     }
     div[data-testid="stHorizontalBlock"] button[kind="secondary"]:hover {
