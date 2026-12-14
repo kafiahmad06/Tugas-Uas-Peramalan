@@ -26,7 +26,8 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-DEFAULT_DATASET = "dataset pengunjung bandara A. Pintu Udara (1).xlsx"
+DEFAULT_DATASET_NAME = "dataset pengunjung bandara A. Pintu Udara (1).xlsx"
+DEFAULT_DATASET = os.path.join(os.path.dirname(os.path.abspath(__file__)), DEFAULT_DATASET_NAME)
 TEAL = "#136765"
 CORAL = "#E4572E"
 THOUSAND_FMT = FuncFormatter(lambda x, _: f"{x:,.0f}")
@@ -144,9 +145,7 @@ def cached_sensitivity(y_tuple, order, seasonal):
 
 
 @st.cache_data(show_spinner=False)
-def cached_forecast(df_json, order, seasonal, h_steps):
-    df_in = pd.read_json(df_json, orient="split")
-    df_in["Tanggal"] = pd.to_datetime(df_in["Tanggal"])
+def cached_forecast(df_in, order, seasonal, h_steps):
     return forecast_and_intervals(df_in, order, seasonal, h_steps=h_steps)
 
 
@@ -169,7 +168,7 @@ def df_to_excel_bytes(df_map):
 if "raw_df" not in st.session_state:
     if os.path.exists(DEFAULT_DATASET):
         st.session_state["raw_df"] = pd.read_excel(DEFAULT_DATASET)
-        st.session_state["dataset_name"] = DEFAULT_DATASET
+        st.session_state["dataset_name"] = DEFAULT_DATASET_NAME
     else:
         st.session_state["raw_df"] = None
         st.session_state["dataset_name"] = None
@@ -306,7 +305,7 @@ if menu == "1. Dashboard":
     st.caption("Gambaran umum dataset aktif, performa akurasi model SARIMA, dan ringkasan prediksi ke depan.")
 
     res90 = cached_fit(y_tuple, n_train, order, seasonal)
-    res100, df_fc = cached_forecast(df_clean.to_json(orient="split", date_format="iso"), order, seasonal, h_steps)
+    res100, df_fc = cached_forecast(df_clean, order, seasonal, h_steps)
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Jumlah Data", f"{n_total} Bulan", f"Latih {n_train} | Uji {n_test}")
@@ -370,7 +369,7 @@ elif menu == "2. Upload Dataset":
         st.write(f"`{st.session_state.get('dataset_name') or 'Belum ada'}`")
         if os.path.exists(DEFAULT_DATASET) and st.button("🔁 Pakai Dataset Default Bandara A", width="stretch"):
             st.session_state["raw_df"] = pd.read_excel(DEFAULT_DATASET)
-            st.session_state["dataset_name"] = DEFAULT_DATASET
+            st.session_state["dataset_name"] = DEFAULT_DATASET_NAME
             st.session_state.pop("date_cfg", None)
             st.rerun()
 
@@ -716,7 +715,7 @@ elif menu == "7. Hasil Peramalan":
     st.subheader(f"📈 Hasil Peramalan {h_steps} Periode ke Depan – {model_name}")
     st.caption("Model dilatih ulang memakai 100% data historis untuk memprediksi periode berikutnya beserta interval kepercayaan 95%.")
 
-    res100, df_fc = cached_forecast(df_clean.to_json(orient="split", date_format="iso"), order, seasonal, h_steps)
+    res100, df_fc = cached_forecast(df_clean, order, seasonal, h_steps)
     if res100 is None:
         st.error("Gagal mengestimasi model pada 100% data.")
         st.stop()
@@ -776,7 +775,7 @@ elif menu == "8. Download Hasil":
     st.caption("Pilih file yang ingin diunduh sesuai kebutuhan pelaporan atau lampiran.")
 
     res90 = cached_fit(y_tuple, n_train, order, seasonal)
-    res100, df_fc = cached_forecast(df_clean.to_json(orient="split", date_format="iso"), order, seasonal, h_steps)
+    res100, df_fc = cached_forecast(df_clean, order, seasonal, h_steps)
     df_eval = build_eval_dataframe(df_clean, res90, n_train)
     df_grid = cached_grid_search(y_tuple, n_train, seasonal[3])
     df_sens = cached_sensitivity(y_tuple, order, seasonal)

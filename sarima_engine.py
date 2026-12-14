@@ -101,7 +101,7 @@ def adf_test(x):
     dx = np.diff(arr)
 
     best_aic = np.inf
-    best = None
+    used_lag = 0
     for lag in range(0, maxlag + 1):
         Y = dx[maxlag:]
         m = len(Y)
@@ -117,13 +117,23 @@ def adf_test(x):
         aic = -2.0 * llf + 2.0 * k
         if aic < best_aic:
             best_aic = aic
-            s2 = ssr / max(1, m - k)
-            cov = s2 * np.linalg.pinv(X.T @ X)
-            se_g = float(np.sqrt(max(cov[1, 1], 1e-18)))
-            t_stat = float(beta[1] / se_g)
-            best = (t_stat, lag, m)
+            used_lag = lag
 
-    t_stat, used_lag, n_obs = best
+    # Evaluasi regresi akhir pada seluruh observasi yang tersedia untuk lag terpilih (setara statsmodels.adfuller)
+    Y = dx[used_lag:]
+    n_obs = len(Y)
+    X_cols = [np.ones(n_obs), arr[used_lag : n - 1]]
+    for i in range(1, used_lag + 1):
+        X_cols.append(dx[used_lag - i : len(dx) - i])
+    X = np.column_stack(X_cols)
+    beta, _, _, _ = np.linalg.lstsq(X, Y, rcond=None)
+    resid = Y - X @ beta
+    ssr = float(np.sum(resid ** 2))
+    k = X.shape[1]
+    s2 = ssr / max(1, n_obs - k)
+    cov = s2 * np.linalg.pinv(X.T @ X)
+    se_g = float(np.sqrt(max(cov[1, 1], 1e-18)))
+    t_stat = float(beta[1] / se_g)
     # Nilai kritis MacKinnon (konstanta, tanpa tren) aproksimasi ukuran sampel
     c1 = -3.43035 - 6.5393 / n_obs - 16.786 / (n_obs ** 2)
     c5 = -2.86154 - 2.8903 / n_obs - 4.234 / (n_obs ** 2)
